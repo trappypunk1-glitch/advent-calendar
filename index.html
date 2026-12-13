@@ -29,7 +29,7 @@ body{display:flex;justify-content:center;overflow-x:hidden}
 /* Animated chimney smoke */
 
 /* Replace the baked-in title word and animate the smoke emerging from house 3 */
-.title-word-patch{position:absolute;z-index:30;left:34%;top:5.48%;width:33%;height:1.55%;display:flex;align-items:center;justify-content:center;background:rgba(15,17,29,.97);color:#f3dfc0;font:400 clamp(7px,1.8vw,10px)/1 Georgia,serif;letter-spacing:.22em;white-space:nowrap;text-shadow:0 0 5px #f4d9a566;pointer-events:none}
+.title-word-patch{position:absolute;z-index:30;left:34%;top:5.48%;width:33%;height:1.55%;display:flex;align-items:center;justify-content:center;background:transparent;color:#f3dfc0;font:400 clamp(7px,1.8vw,10px)/1 Georgia,serif;letter-spacing:.22em;white-space:nowrap;text-shadow:0 0 5px #f4d9a566;pointer-events:none}
 .smoke-cleanup{position:absolute;z-index:2;left:72.4%;top:15.3%;width:13%;height:13%;pointer-events:none;background:radial-gradient(ellipse at 48% 46%,rgba(15,18,29,.99) 0%,rgba(15,18,29,.93) 35%,rgba(15,18,29,.68) 58%,rgba(15,18,29,0) 78%);filter:blur(5px)}
 #chimney-smoke-canvas{position:absolute;z-index:3;left:75.5%;top:15.7%;width:7.8%;height:13.5%;pointer-events:none;overflow:visible}
 
@@ -265,6 +265,21 @@ try {
     }
    }
    ctx.putImageData(patch,x1,y1);
+   // Remove the baked-in title across its full width with a seamless, row-wise sky fill.
+   const titleY=Math.round(h*.036), titleH=Math.round(h*.037);
+   const titleTop=ctx.getImageData(0,titleY-1,w,1).data;
+   const titleBottom=ctx.getImageData(0,titleY+titleH,w,1).data;
+   const titlePatch=ctx.createImageData(w,titleH);
+   for(let y=0;y<titleH;y++){
+    const t=(y+1)/(titleH+1),blend=t*t*(3-2*t);
+    for(let x=0;x<w;x++){
+     const idx=(y*w+x)*4,edgeIdx=x*4;
+     const grain=((Math.sin((x+1)*12.9898+(y+titleY+1)*78.233)*43758.5453)%1)*1.2;
+     for(let c=0;c<3;c++) titlePatch.data[idx+c]=titleTop[edgeIdx+c]*(1-blend)+titleBottom[edgeIdx+c]*blend+grain;
+     titlePatch.data[idx+3]=255;
+    }
+   }
+   ctx.putImageData(titlePatch,0,titleY);
    canvas.toBlob(function(blob){
     if(blob){art.src=URL.createObjectURL(blob);}
    },"image/jpeg",.94);
