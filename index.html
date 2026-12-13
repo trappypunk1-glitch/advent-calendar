@@ -27,11 +27,11 @@ body{display:flex;justify-content:center;overflow-x:hidden}
 .music-panel iframe{display:block;width:100%;height:100px;border:0;border-radius:8px;background:#111}
 
 /* Animated chimney smoke */
-.chimney-smoke{position:absolute;z-index:3;left:75%;top:17.2%;width:9%;height:10%;pointer-events:none;overflow:visible}
-.chimney-smoke span{position:absolute;bottom:0;left:42%;width:34%;height:30%;border-radius:50%;background:radial-gradient(ellipse,rgba(238,239,242,.68) 0%,rgba(211,216,224,.42) 38%,rgba(176,184,196,.12) 68%,rgba(160,166,178,0) 78%);filter:blur(4px);opacity:0;animation:smokeRise 4.6s ease-out infinite}
-.chimney-smoke span:nth-child(2){animation-delay:1.5s;left:24%;width:39%;height:34%}
-.chimney-smoke span:nth-child(3){animation-delay:3s;left:54%;width:32%;height:29%}
-@keyframes smokeRise{0%{transform:translate(0,0) scale(.5);opacity:0}10%{opacity:.62}48%{opacity:.38}100%{transform:translate(12px,-86px) scale(2.3);opacity:0}}
+.chimney-smoke{position:absolute;z-index:3;left:75%;top:17.2%;width:9%;height:13%;pointer-events:none;overflow:visible}
+.chimney-smoke span{position:absolute;bottom:-2%;left:40%;width:32%;height:24%;border-radius:50%;background:radial-gradient(ellipse,rgba(238,239,242,.68) 0%,rgba(211,216,224,.42) 38%,rgba(176,184,196,.12) 68%,rgba(160,166,178,0) 78%);filter:blur(4px);opacity:0;animation:smokeRise 3.8s linear infinite}
+.chimney-smoke span:nth-child(2){animation-delay:-1.25s;left:24%;width:37%;height:27%}
+.chimney-smoke span:nth-child(3){animation-delay:-2.5s;left:54%;width:34%;height:25%}
+@keyframes smokeRise{0%{transform:translate(0,8px) scale(.55);opacity:0}8%{opacity:.58}28%{opacity:.46}62%{opacity:.24}100%{transform:translate(10px,-112px) scale(2.15);opacity:0}}
 /* Live snowfall */
 #snow-layer{position:fixed;inset:0;z-index:15;overflow:hidden;pointer-events:none}
 .snowflake{position:absolute;top:-12px;left:var(--left);width:var(--size);height:var(--size);border-radius:50%;background:rgba(255,255,255,.92);opacity:var(--opacity);filter:drop-shadow(0 0 3px rgba(255,255,255,.55));animation:snowFall var(--duration) linear var(--delay) infinite}
