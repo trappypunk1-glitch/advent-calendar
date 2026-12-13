@@ -178,7 +178,7 @@ function blobToDataUrl(blob){
 async function loadCloudPhotos(){
  const result=await callPhotoApi({action:"list"});
  for(const item of (result.photos||[])){
-  const match=/^day-(\\d+)\\.jpg$/.exec(item.name||"");
+  const match=/^day-(\d+)\.jpg$/.exec(item.name||"");
   if(!match||!item.url) continue;
   const index=Number(match[1]);
   if(index<0||index>9) continue;
