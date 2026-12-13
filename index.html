@@ -32,6 +32,11 @@ body{display:flex;justify-content:center;overflow-x:hidden}
 .title-word-patch{position:absolute;z-index:3;left:29%;top:5.15%;width:42%;height:2.35%;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,rgba(13,14,24,0),#11121d 9%,#11121d 91%,rgba(13,14,24,0));color:#f3dfb9;font:400 clamp(5px,1.55vw,9px)/1 Georgia,serif;letter-spacing:.34em;white-space:nowrap;text-shadow:0 0 5px #f4d9a566;pointer-events:none}
 .smoke-cleanup{position:absolute;z-index:2;left:72.4%;top:15.3%;width:13%;height:13%;pointer-events:none;background:radial-gradient(ellipse at 48% 46%,rgba(15,18,29,.99) 0%,rgba(15,18,29,.93) 35%,rgba(15,18,29,.68) 58%,rgba(15,18,29,0) 78%);filter:blur(5px)}
 #chimney-smoke-canvas{position:absolute;z-index:3;left:75.5%;top:15.7%;width:7.8%;height:13.5%;pointer-events:none;overflow:visible}
+
+/* Visible correction overlays */
+.title-word-patch{left:27%!important;top:5.7%!important;width:46%!important;height:2.1%!important;z-index:20!important;background:linear-gradient(90deg,transparent 0%,#11121d 12%,#11121d 88%,transparent 100%)!important;color:#f2dfbd!important;font-family:Georgia,serif!important;font-size:clamp(7px,2.1vw,12px)!important;letter-spacing:.28em!important;text-align:center!important}
+.smoke-cleanup{left:72.8%!important;top:15.2%!important;width:14%!important;height:13.5%!important;z-index:12!important;background:radial-gradient(ellipse at 55% 60%,#111522 0%,rgba(17,21,34,.97) 25%,rgba(17,21,34,.82) 48%,rgba(17,21,34,.22) 70%,transparent 82%)!important;filter:blur(7px)!important}
+#chimney-smoke-canvas{left:75%!important;top:14.8%!important;width:10%!important;height:15%!important;z-index:13!important}
 /* Live snowfall */
 #snow-layer{position:fixed;inset:0;z-index:15;overflow:hidden;pointer-events:none}
 .snowflake{position:absolute;top:-12px;left:var(--left);width:var(--size);height:var(--size);border-radius:50%;background:rgba(255,255,255,.92);opacity:var(--opacity);filter:drop-shadow(0 0 3px rgba(255,255,255,.55));animation:snowFall var(--duration) linear var(--delay) infinite}
@@ -587,39 +592,14 @@ musicClose.addEventListener("click",function(){
  musicButton.setAttribute("aria-pressed","false");
 });
 
-/* Continuous soft smoke animation for the chimney of house 3 */
+/* Continuous chimney plume: dense enough to read as moving smoke */
 (function(){
- const canvas=document.getElementById("chimney-smoke-canvas");
- if(!canvas) return;
- const ctx=canvas.getContext("2d");
- let w=0,h=0,particles=[];
- function resize(){
-  const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
-  w=rect.width;h=rect.height;canvas.width=Math.max(1,Math.round(w*dpr));canvas.height=Math.max(1,Math.round(h*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);
-  particles=[];
-  for(let i=0;i<34;i++) particles.push({phase:Math.random(),seed:Math.random()*Math.PI*2,size:3+Math.random()*7,drift:(Math.random()-.5)*.24});
- }
- function frame(t){
-  ctx.clearRect(0,0,w,h);
-  const time=t/1000;
-  for(const p of particles){
-   const q=(p.phase+(time*.19))%1;
-   const y=h*(1-q);
-   const spread=(.12+q*.8);
-   const x=w*(.5+Math.sin(time*1.35+p.seed+q*4)*.12+p.drift*q);
-   const radius=p.size*(.45+q*1.5);
-   const alpha=(q<.08?q/.08:1)*Math.pow(1-q,.8)*.36;
-   const grad=ctx.createRadialGradient(x,y,0,x,y,radius*2.6);
-   grad.addColorStop(0,"rgba(231,231,236,"+alpha+")");
-   grad.addColorStop(.42,"rgba(202,207,218,"+(alpha*.56)+")");
-   grad.addColorStop(1,"rgba(190,198,211,0)");
-   ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(x,y,radius*spread,radius*1.5,0,0,Math.PI*2);ctx.fill();
-  }
-  requestAnimationFrame(frame);
- }
- resize();window.addEventListener("resize",resize,{passive:true});requestAnimationFrame(frame);
+ const canvas=document.getElementById("chimney-smoke-canvas");if(!canvas)return;
+ const ctx=canvas.getContext("2d");let w=0,h=0,parts=[];
+ function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=Math.max(1,w*d);canvas.height=Math.max(1,h*d);ctx.setTransform(d,0,0,d,0,0);parts=Array.from({length:58},()=>({p:Math.random(),x:(Math.random()-.5)*.24,size:3+Math.random()*7,seed:Math.random()*6.28}));}
+ function draw(ms){ctx.clearRect(0,0,w,h);const t=ms/1000;for(const a of parts){const p=(a.p+t*.22)%1;const y=h*(1-p);const x=w*(.5+a.x+p*.23*Math.sin(t*1.6+a.seed));const r=a.size*(.55+p*1.7);const alpha=(p<.1?p/.1:1)*Math.pow(1-p,.65)*.55;const g=ctx.createRadialGradient(x,y,0,x,y,r*2.7);g.addColorStop(0,"rgba(244,244,246,"+alpha+")");g.addColorStop(.38,"rgba(214,218,226,"+(alpha*.78)+")");g.addColorStop(1,"rgba(184,192,204,0)");ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,r*(.75+p*.45),r*1.45,0,0,Math.PI*2);ctx.fill();}requestAnimationFrame(draw);}
+ resize();addEventListener("resize",resize,{passive:true});requestAnimationFrame(draw);
 })();
-
 const snowLayer=document.getElementById("snow-layer");
 if(snowLayer&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
  const flakeCount=window.innerWidth<600?34:52;
