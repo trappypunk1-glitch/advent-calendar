@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#11131b">
-<title>10 маленьких чудес — Рождественский адвент</title>
+<title>10 маленьких чудес — Новогодний адвент</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#11131b}
@@ -15,9 +15,9 @@ body{display:flex;justify-content:center;overflow-x:hidden}
  border:1px solid transparent;border-radius:22%;background:transparent;padding:0;cursor:pointer;
  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .hotspot:active,.hotspot:focus-visible{outline:none;border-color:#f9d99d88;background:#ffdfaa18;box-shadow:0 0 22px #ffcf8877}
-.art-control{position:absolute;z-index:6;top:3.0%;width:11%;height:4.7%;border:0;background:transparent;
+.art-control{position:absolute;z-index:6;top:5.0%;width:10%;height:6%;transform:translateY(-50%);border:0;background:transparent;
  border-radius:50%;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.art-control.music{left:3.6%}.art-control.info{right:3.6%}
+.art-control.music{left:8.5%;transform:translate(-50%,-50%)}.art-control.info{left:91.5%;transform:translate(-50%,-50%)}
 .art-control:focus-visible{outline:2px solid #f4d69e;outline-offset:2px}
 .art-control.music.is-active{background:rgba(248,223,184,.18);box-shadow:0 0 18px rgba(248,210,150,.45)}
 .music-panel{display:none;position:fixed;z-index:30;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;padding:10px 12px 12px;background:rgba(16,17,23,.97);border:1px solid rgba(220,190,145,.65);border-radius:16px;box-shadow:0 12px 40px #000b}
@@ -261,21 +261,29 @@ try {
     }
    }
    ctx.putImageData(patch,x1,y1);
-   // Remove the baked-in title across its full width with a seamless, row-wise sky fill.
-   const titleY=Math.round(h*.036), titleH=Math.round(h*.037);
-   const titleTop=ctx.getImageData(0,titleY-1,w,1).data;
-   const titleBottom=ctx.getImageData(0,titleY+titleH,w,1).data;
-   const titlePatch=ctx.createImageData(w,titleH);
-   for(let y=0;y<titleH;y++){
-    const t=(y+1)/(titleH+1),blend=t*t*(3-2*t);
-    for(let x=0;x<w;x++){
-     const idx=(y*w+x)*4,edgeIdx=x*4;
-     const grain=((Math.sin((x+1)*12.9898+(y+titleY+1)*78.233)*43758.5453)%1)*1.2;
-     for(let c=0;c<3;c++) titlePatch.data[idx+c]=titleTop[edgeIdx+c]*(1-blend)+titleBottom[edgeIdx+c]*blend+grain;
-     titlePatch.data[idx+3]=255;
+   // Replace only the old first-line word. Keep the small tree ornament and the second title line intact.
+   const titleX=Math.round(w*.344), titleW=Math.round(w*.312);
+   const titleY=Math.round(h*.0525), titleH=Math.round(h*.0175);
+   const patch=ctx.getImageData(titleX,titleY,titleW,titleH);
+   const sample=ctx.getImageData(titleX-12,titleY,titleW+24,titleH);
+   const sw=sample.width, sh=sample.height, data=patch.data, edge=sample.data;
+   for(let y=0;y<sh;y++){
+    let left=[0,0,0],right=[0,0,0];
+    for(let k=0;k<8;k++) for(let c=0;c<3;c++){
+     left[c]+=edge[(y*sw+k)*4+c]/8;
+     right[c]+=edge[(y*sw+(sw-1-k))*4+c]/8;
+    }
+    for(let x=0;x<titleW;x++){
+     const t=x/Math.max(1,titleW-1),idx=(y*titleW+x)*4;
+     const feather=Math.min(1,x/10,(titleW-1-x)/10);
+     const grain=((Math.sin((x+titleX)*12.9898+(y+titleY)*78.233)*43758.5453)%1)*.7;
+     for(let c=0;c<3;c++){
+      const fill=left[c]*(1-t)+right[c]*t+grain;
+      data[idx+c]=data[idx+c]*(1-feather)+fill*feather;
+     }
     }
    }
-   ctx.putImageData(titlePatch,0,titleY);
+   ctx.putImageData(patch,titleX,titleY);
    canvas.toBlob(function(blob){
     if(blob){art.src=URL.createObjectURL(blob);}
    },"image/jpeg",.94);
