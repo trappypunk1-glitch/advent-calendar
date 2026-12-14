@@ -206,7 +206,8 @@ const authPassword=document.getElementById("auth-password");
 const authSubmit=document.getElementById("auth-submit");
 const authError=document.getElementById("auth-error");
 async function enterCalendar(){
- await loadCloudPhotos();
+ try{await loadCloudPhotos();}
+ catch(error){console.warn("Фото пока не удалось синхронизировать",error);}
  authScreen.classList.add("hidden");
  updateCollageButton();
 }
@@ -262,6 +263,7 @@ try {
    }
    ctx.putImageData(patch,x1,y1);
    // Replace only the old first-line word. Keep the small tree ornament and the second title line intact.
+   {
    const titleX=Math.round(w*.344), titleW=Math.round(w*.312);
    const titleY=Math.round(h*.0525), titleH=Math.round(h*.0175);
    const patch=ctx.getImageData(titleX,titleY,titleW,titleH);
@@ -284,6 +286,7 @@ try {
     }
    }
    ctx.putImageData(patch,titleX,titleY);
+   }
    canvas.toBlob(function(blob){
     if(blob){art.src=URL.createObjectURL(blob);}
    },"image/jpeg",.94);
