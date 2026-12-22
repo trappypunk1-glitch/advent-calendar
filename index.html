@@ -562,7 +562,13 @@ positions.forEach(function(pos,index){
  host.appendChild(button);
 });
 function tick(){
- let left = Math.max(0,target - Date.now());
+ // До старта считаем до 22 декабря; после открытия каждого дня —
+ // до полуночи следующего дня по времени Красноярска (UTC+7).
+ const now = Date.now();
+ const elapsedDays = Math.floor((now - target) / 86400000);
+ const nextDayIndex = Math.min(9, Math.max(0, elapsedDays + 1));
+ const nextTarget = target + nextDayIndex * 86400000;
+ let left = Math.max(0, nextTarget - now);
  const days = Math.floor(left / 86400000); left %= 86400000;
  const hours = Math.floor(left / 3600000); left %= 3600000;
  const minutes = Math.floor(left / 60000);
