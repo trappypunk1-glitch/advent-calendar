@@ -38,6 +38,7 @@ body{display:flex;justify-content:center;overflow-x:hidden}
 
 /* One live countdown aligned over the original number row. No second panel or labels. */
 /* Live digits are aligned to the original artwork; no extra timer panel or labels. */
+.timer-label{position:absolute;z-index:8;left:0;top:85.7%;width:100%;text-align:center;pointer-events:none;color:#f3dfc0;font:400 clamp(8px,2.1vw,12px)/1 Georgia,serif;letter-spacing:.2em;text-shadow:0 1px 5px #a36a42;white-space:nowrap}
 .timer{position:absolute;z-index:8;left:0;top:87.55%;width:100%;height:5.2%;pointer-events:none;line-height:1}
 .digit,.colon{position:absolute;top:0;transform:translateX(-50%);font:clamp(24px,7.8vw,46px)/1 Georgia,"Times New Roman",serif;color:#f8dfb8;text-shadow:0 1px 5px #a36a42;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 .digit.days{left:26.1%}.digit.hours{left:43%}.digit.minutes{left:59%}.digit.seconds{left:75%}
@@ -119,7 +120,8 @@ body{display:flex;justify-content:center;overflow-x:hidden}
 <button class="art-control music" id="music" type="button" aria-label="Рождественский звон"></button>
 <button class="art-control info" id="info" type="button" aria-label="Как пользоваться календарём"></button>
 <div id="houses"></div>
-<div class="timer" aria-label="Обратный отсчёт до первого подарка">
+<div class="timer-label" aria-hidden="true">ДО СЛЕДУЮЩЕГО ПОДАРКА</div>
+<div class="timer" aria-label="Обратный отсчёт до следующего подарка">
   <span class="digit days" id="days">--</span><span class="colon one">:</span>
   <span class="digit hours" id="hours">--</span><span class="colon two">:</span>
   <span class="digit minutes" id="minutes">--</span><span class="colon three">:</span>
