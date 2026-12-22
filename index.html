@@ -291,6 +291,40 @@ try {
    }
    ctx.putImageData(patch,titleX,titleY);
    }
+   // Replace the printed countdown caption in the artwork itself.
+   {
+    const labelX=Math.round(w*.275), labelY=Math.round(h*.8515);
+    const labelW=Math.round(w*.45), labelH=Math.round(h*.027);
+    const patch=ctx.getImageData(labelX,labelY,labelW,labelH);
+    const sample=ctx.getImageData(labelX-14,labelY,labelW+28,labelH);
+    const sw=sample.width, sh=sample.height, data=patch.data, edge=sample.data;
+    for(let y=0;y<sh;y++){
+     let left=[0,0,0],right=[0,0,0];
+     for(let k=0;k<8;k++) for(let ch=0;ch<3;ch++){
+      left[ch]+=edge[(y*sw+k)*4+ch]/8;
+      right[ch]+=edge[(y*sw+(sw-1-k))*4+ch]/8;
+     }
+     for(let x=0;x<labelW;x++){
+      const t=x/Math.max(1,labelW-1),idx=(y*labelW+x)*4;
+      const feather=Math.min(1,x/12,(labelW-1-x)/12);
+      for(let ch=0;ch<3;ch++){
+       const fill=left[ch]*(1-t)+right[ch]*t;
+       data[idx+ch]=data[idx+ch]*(1-feather)+fill*feather;
+      }
+     }
+    }
+    ctx.putImageData(patch,labelX,labelY);
+    ctx.save();
+    ctx.fillStyle="#f3dfc0";
+    ctx.font="16px Georgia,serif";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    if("letterSpacing" in ctx) ctx.letterSpacing="2.2px";
+    ctx.shadowColor="rgba(163,106,66,.65)";
+    ctx.shadowBlur=5;
+    ctx.fillText("ДО СЛЕДУЮЩЕГО ПОДАРКА",w/2,labelY+labelH/2);
+    ctx.restore();
+   }
    canvas.toBlob(function(blob){
     if(blob){art.src=URL.createObjectURL(blob);}
    },"image/jpeg",.94);
